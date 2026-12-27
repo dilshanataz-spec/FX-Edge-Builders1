@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Trader account configuration and equity preferences, strictly private to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Trader display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Trader email address (PII, owner-only access).",
+          "maxLength": 160
+        },
+        "startingBalance": {
+          "type": "number",
+          "description": "Starting account balance in USD."
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Trading account classification.",
+          "enum": ["Funded", "Personal Live", "Prop Challenge", "Demo"]
+        },
+        "riskPct": {
+          "type": "number",
+          "description": "Target risk percentage per trade."
+        },
+        "googleConnected": {
+          "type": "boolean",
+          "description": "Whether the trader authenticated with Google."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "startingBalance",
+        "accountType",
+        "riskPct",
+        "googleConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "Individual logged FX trade record belonging to a trader profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique trade identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the trader who owns this trade.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Currency pair or instrument ticker.",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9./_\\-]+$"
+        },
+        "direction": {
+          "type": "string",
+          "description": "Trade execution direction.",
+          "enum": ["Buy", "Sell"]
+        },
+        "session": {
+          "type": "string",
+          "description": "Market trading session.",
+          "enum": ["Asian", "London", "New York"]
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Current or final trade status.",
+          "enum": ["Profit", "Loss", "Open"]
+        },
+        "pnl": {
+          "type": "number",
+          "description": "Realized profit or loss in USD (0 for Open trades)."
+        },
+        "date": {
+          "type": "string",
+          "description": "Trade execution date in YYYY-MM-DD format.",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "keynote": {
+          "type": "string",
+          "description": "Confirmation strategy checklist and trader notes.",
+          "maxLength": 300
+        },
+        "hasBeforeChart": {
+          "type": "boolean",
+          "description": "Indicates if a local Before chart screenshot is stored for this trade."
+        },
+        "hasAfterChart": {
+          "type": "boolean",
+          "description": "Indicates if a local After chart screenshot is stored for this trade."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the trade was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the trade was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "symbol",
+        "direction",
+        "session",
+        "outcome",
+        "pnl",
+        "date",
+        "keynote",
+        "hasBeforeChart",
+        "hasAfterChart",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private trader profile and account settings, isolated strictly per authenticated user."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": {
+        "$ref": "#/entities/Trade"
+      },
+      "description": "Subcollection of trades owned strictly by the parent user profile."
+    }
+  }
+}

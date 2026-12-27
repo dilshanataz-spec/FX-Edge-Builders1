@@ -1,0 +1,6 @@
+{
+  "name": "FX Edge Builders",
+  "description": "Institutional-grade trading journal with KPI analytics, equity curve, session edge breakdown, 10-year monthly P&L calendar, and PDF reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
